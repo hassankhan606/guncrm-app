@@ -7,7 +7,7 @@ A reliable backup includes more than application source code. Gun CRM deployment
 | Asset | Why it matters | Backup approach |
 | --- | --- | --- |
 | PostgreSQL database | Users, CRM records, settings, and application data | Use `pg_dump` or managed database backups. |
-| Object storage | Uploaded documents and other user files | Use provider snapshots, versioning, or a separate sync/backup process. |
+| Object storage | Uploaded documents and other user files | Use provider snapshots, versioning, or a an separate sync/backup process. |
 | Encryption keys | Needed to decrypt stored credentials and integration secrets | Store an encrypted copy in a restricted secret manager. |
 | Deployment configuration | Required to rebuild the service | Back up sanitized configuration and document secret names, not secret values. |
 | Source and release metadata | Needed to reproduce a deployment | Keep source in Git and use tagged releases. |
