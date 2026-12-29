@@ -172,7 +172,3 @@ Hassan Khan
 
 🐙 GitHub: @hassankhan606
 
-<div align="center">
-⬆ Back to top
-
-</div> ```
