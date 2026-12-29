@@ -1,0 +1,122 @@
+---
+title: Reports
+description: Read sales, lead, account, activity, campaign, and user reports, export them, and get them by email.
+---
+
+Open **Reports** in the sidebar. It has a dashboard and six detailed reports: **Sales**, **Leads**, **Accounts**, **Activity**, **Campaigns**, and **Users**.
+
+## Pick a date range
+
+Every report page has a date range at the top. Choose **Last 7 days**, **Last 30 days**, **Last 90 days**, **Year to date**, or **All time**. For other dates, click **Custom** and pick **From** and **To**. Without a choice, reports cover the last 30 days.
+
+The range covers whole days, the first and the last included. Days and the months in the charts are counted in the app's time zone (Europe/Prague), the same zone the app shows dates in, summer time included.
+
+The range is kept in the page address, so you can bookmark or share a report with its dates.
+
+Money values use the display currency picked in the header. See [Getting started](/docs/users/getting-started).
+
+## Reports dashboard
+
+The **Reports** dashboard shows key figures for the selected period: **Total Revenue**, **Pipeline Value**, **New Leads**, **Conversion Rate**, **New Contacts**, **Active Users**, **Open Tasks**, **Campaigns Sent**, **New Accounts**, and **Contracts Expiring**.
+
+With the `user` role, reports and exports count only records you own (assigned to you or created by you; for accounts, also accounts you watch). Admins and managers see data for the whole organisation. **Active Users** always counts all active users.
+
+Deleted records are not counted: emails sent by a deleted campaign drop out of **Campaigns Sent** and campaign performance, and tasks on a deleted project board drop out of the task reports and **Open Tasks**.
+
+Each card shows the change against the previous period of the same length, as a percentage with an up or down arrow. Click a card to open the detailed report behind it.
+
+## Detailed reports
+
+| Report | What it shows |
+| --- | --- |
+| **Sales** | Total Revenue, Pipeline Value, Average Deal Size, Win Rate, Avg. Sales Cycle, [Forecast by Expected Close Month](#sales-forecast), Opportunities by Sales Stage, Opportunities by Month |
+| **Leads** | Conversion Rate (leads converted to opportunities), New Leads by Month, Lead Sources, New Contacts by Month, Contacts by Account |
+| **Accounts** | New Accounts by Month, Accounts by Industry, Top Accounts by Revenue, Accounts by Size |
+| **Activity** | Overdue Tasks, Tasks Created vs Completed, Tasks by Assignee, Activities by Type |
+| **Campaigns** | Emails Sent, Open Rate, Click Rate, Campaign Sends, Top Templates, Target List Growth |
+| **Users** | Total Active Users, Active Users by Year, User Growth, Users by Role |
+
+### Conversion rate
+
+**Conversion Rate** is the share of the leads created in the selected period that were [converted to a deal](/docs/users/crm/leads-opportunities#convert-a-lead-to-a-deal): with 3 new leads, one of them converted, it is 33%. The **Reports** dashboard and the **Leads** report show the same figure.
+
+- Only **Convert to deal** on a lead counts. Opportunities added in any other way are not counted, so leads from before this button existed count as not converted.
+- A lead counts in the period in which it was **created**, however long the conversion took.
+- A lead whose deal was deleted counts as not converted.
+- A period without new leads shows **—**.
+
+### Won and lost deals
+
+You mark a deal as won or lost on the [pipeline board](/docs/users/crm/leads-opportunities#the-pipeline-board).
+
+- **Total Revenue** adds up the **Budget** of won deals, and **Pipeline Value** that of active ones. **Expected revenue** and line items are not used.
+- **Win Rate** is the share of won deals among won and lost ones.
+- **Average Deal Size** leaves out won deals without a budget.
+- **Avg. Sales Cycle** is the time from the day a deal was created to the day it was won.
+
+A deal belongs to the period in which it was **created**, not the one in which it was won: a deal created in November and won in December counts in November.
+
+### Top accounts by revenue
+
+**Top Accounts by Revenue** on the **Accounts** report lists the ten accounts with the highest **Annual revenue** among those created in the selected period.
+
+**Annual revenue** is a text field. An amount is read by [the same rules](/docs/users/crm/contracts-products#how-to-write-prices) as prices: `1200000`, `1.200.000`, and `1,200,000` are the same. An account whose text is not a number (`$2M`) or can be read two ways (`900.000` can mean 900000 or 900) is not listed. The table then says how many are missing. To list such an account, write the number without separators: `900000`.
+
+## Export a report
+
+On any detailed report, click **Export CSV** or **Export PDF**. The file covers the date range you have selected. In the CSV file, a name that a spreadsheet would run as a formula gets an apostrophe in front; the numbers are written as they are. The headings, months, and placeholder names such as "Unassigned" in the files are in English in every language. If the export fails, a message says so and no file is saved.
+
+<Callout type="info">
+With the user role you cannot open or export the **Users** report.
+</Callout>
+
+## Sales forecast
+
+**Forecast by Expected Close Month** on the **Sales** report splits **Pipeline Value** by the month in which each deal is expected to close. Each row shows the number of deals, their total **Budget**, and the **Weighted** amount: the budget times the probability of the deal's sales stage.
+
+- **Which deals:** the active ones, whatever the state of their quote approval, created in the selected date range. Choose **All time** to see the whole pipeline.
+- **Overdue** holds the deals whose expected close date has passed, and **No close date** those without one. A deal expected to close today is not overdue yet.
+- **Total** is the **Pipeline Value** shown above it. Months without deals are left out.
+- **Not weighted** appears when some deals have no sales stage, or are in a stage without a probability. It is the budget of those deals. They count in **Budget**, but not in **Weighted**.
+- **Currencies:** budgets are converted to the display currency. If an exchange rate is missing, the amount is added as it is, as in **Pipeline Value**.
+
+The probabilities belong to the sales stages. An admin sets them in [CRM Settings](/docs/admins/administration#crm-settings); they are not worked out from your won and lost deals. The forecast is only on the page, not in the exported or emailed files.
+
+## Save a report
+
+To keep a date range you use often:
+
+1. Set the range on a detailed report.
+2. Click **Save**.
+3. Enter a **Report Name** (up to 120 characters). Turn on **Share with team** if colleagues should see it too.
+4. Click **Save**.
+
+To load it later, open the **Saved reports...** list on the same report. Shared reports are marked "shared".
+
+## Get a report by email
+
+You can have a saved report emailed on a schedule.
+
+<Steps>
+<Step>
+Save the report first (see above).
+</Step>
+<Step>
+Click **Schedule** and pick the **Saved Report**.
+</Step>
+<Step>
+Choose a **Frequency**: **Daily (9am)**, **Weekly (Monday)**, **Weekly (Friday)**, or **Monthly (1st)**. **Custom (cron)** accepts only the same three shapes at 9:00: `0 9 * * *` (daily), `0 9 * * <weekday 0-6>` (weekly) and `0 9 <day 1-31> * *` (monthly).
+</Step>
+<Step>
+Enter **Recipients** as a comma-separated list of 1 to 10 email addresses. Each entry must be a valid email address, or the schedule is not created. Users can only send to the email addresses of active users of your Gun CRM; managers and admins can send to any address.
+</Step>
+<Step>
+Pick a **Format**: CSV, PDF, or **Both (CSV + PDF)**. Click **Create Schedule**.
+</Step>
+</Steps>
+
+The first email goes out within about 15 minutes. After that, Gun CRM sends the report again once a day (daily), 7 days (weekly), or 28 days (monthly) have passed since the last send. If the email cannot be sent, Gun CRM tries again every 15 minutes until 24 hours after the report was due, then waits for the next date. The report arrives as an attachment with the subject "Report: " followed by the report name. The email and the attached files are in English.
+
+<Callout type="warn">
+There is no screen yet to list, change, or stop a schedule. Ask an admin if you need one removed.
+</Callout>

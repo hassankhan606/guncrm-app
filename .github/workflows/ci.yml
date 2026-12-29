@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Database, type, lint, locale, and test checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: nextcrm
+          POSTGRES_PASSWORD: nextcrm
+          POSTGRES_DB: nextcrm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nextcrm -d nextcrm"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://nextcrm:nextcrm@localhost:5432/nextcrm
+      BETTER_AUTH_SECRET: ci-only-secret-not-for-deployment
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_NAME: Gun CRM
+      EMAIL_ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+      EMAIL_FROM: ci@example.test
+      INNGEST_ID: guncrm-ci
+      INNGEST_APP_NAME: Gun CRM CI
+      INNGEST_EVENT_KEY: 00112233445566778899aabbccddeeff
+      INNGEST_SIGNING_KEY: 00112233445566778899aabbccddeeff
+      MINIO_ENDPOINT: http://localhost:9000
+      MINIO_BUCKET: guncrm-ci
+      MINIO_ACCESS_KEY: ci-user
+      MINIO_SECRET_KEY: ci-only-secret-not-for-deployment
+      TEST_USER_EMAIL: test@guncrm.app
+      SKIP_ENV_VALIDATION: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.20.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
+      - name: Apply database migrations
+        run: pnpm exec prisma migrate deploy
+
+      - name: Seed test database
+        run: pnpm db:seed
+
+      - name: Check translations
+        run: pnpm i18n:check
+
+      - name: Check generated plugin registry
+        run: pnpm plugins:generate --check
+
+      - name: Type-check TypeScript
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Run unit and database-backed tests
+        run: pnpm exec jest --runInBand
+
+      - name: Test documentation version logic
+        run: node --test apps/docs/scripts/versions.test.mjs
+
+      - name: Build production application
+        run: pnpm build

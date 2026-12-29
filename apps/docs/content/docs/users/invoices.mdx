@@ -1,0 +1,297 @@
+---
+title: Invoices
+description: Create draft invoices, issue them, send them by email, and record payments.
+---
+
+Open **Invoices** in the sidebar. The list shows **Number**, **Account**, **Issued**, **Due**, **Total**, and **Status**. Click a column header to sort by it. Overdue invoices are highlighted. Click an invoice number to open it.
+
+## Receivables aging
+
+The **Receivables aging** table groups remaining balances by due date and currency. It includes visible issued, sent, partially paid, and overdue customer invoices that payments and credit notes do not cover, including invoices beyond the first 100 in the list. A balance is the total less payments; credit notes that cover only a part are not taken off here. A balance due today is current. Invoices without a due date have a separate column.
+
+## Create an invoice
+
+<Steps>
+<Step>
+Click **New Invoice**.
+</Step>
+<Step>
+Choose the **Type** (**INVOICE**, **CREDIT NOTE**, or **PROFORMA**), the **Account**, the **Invoice Series**, and the **Currency**. Set the **Due Date**. For a credit note, see [Credit notes](#credit-notes).
+</Step>
+<Step>
+Check the **PDF language**: English or Czech. It is preselected from the country in the account's billing address. See [PDF language](#pdf-language).
+</Step>
+<Step>
+Optionally fill in bank details: **Variable Symbol**, **Bank Name**, **IBAN**, and **SWIFT**.
+</Step>
+<Step>
+Under **Line Items**, click **Add Line** for each item. Pick a **Product** or type a **Description**, then set **Quantity**, **Unit Price**, **Discount %**, and **Tax Rate**. The line **Total** is calculated for you. **Unit** and **VAT category** are optional. See [Unit and VAT category](#unit-and-vat-category).
+</Step>
+<Step>
+Add **Public Notes** (printed on the PDF) and **Internal Notes** (for your team) if needed.
+</Step>
+<Step>
+Click **Save Draft**.
+</Step>
+</Steps>
+
+You need an account and at least one line item to save.
+
+## Credit notes
+
+When the **Type** is **CREDIT NOTE**, the form also has **Original invoice**: the invoice that the credit note corrects. You can choose any issued invoice of the selected account that you can see. The field is optional, and drafts, cancelled invoices, proformas, and other credit notes are not offered. If the chosen invoice is cancelled before you save, a message asks you to choose another one, and nothing is saved. If you change the account or the type, the choice is cleared.
+
+The number of the original invoice is printed on the PDF of the credit note, shown on its detail page, and written in its [UBL file](#electronic-invoices-ubl-isdoc). Once the credit note is issued, [payment reminders](#payment-reminders) of the original invoice ask for that much less, and stop when nothing is left to pay. Nothing else is taken from it: enter the items and amounts yourself.
+
+The detail page of the original invoice shows the issued credit notes as **Credited** and takes them off the **Balance Due**. When payments and credit notes together cover the total, the invoice becomes **Paid**, whichever comes last. A credit note in another currency is not counted, and neither is any other credit note of that invoice: only the payments then decide.
+
+After the credit note is issued, the original invoice can no longer be added or changed.
+
+## Unit and VAT category
+
+Electronic invoices under the European standard EN 16931 need more than the PDF: a unit code on each line, and a VAT category with the reason when no VAT is charged. You can fill these in on every line. They are optional, they do not change any amount, and they are not printed on the PDF. Without them, the invoice has no [UBL file](#electronic-invoices-ubl-isdoc), and they cannot be added after the invoice is issued.
+
+**Unit.** Picking a **Product** fills in the unit code of the product. A unit you chose yourself stays when you pick another product. If the product changes later, the lines that already use it keep their unit.
+
+**VAT category.** The box below the line starts with the category of the tax rate, for example **From the tax rate: Reverse charge (AE)**. Pick another category only if this line differs. What you pick stays when you change the tax rate, unless it was the same as on the previous rate. To go back, pick **From the tax rate** again.
+
+| Category | Code | Reason needed |
+| --- | --- | --- |
+| Standard or reduced rate | S | No |
+| Zero rated | Z | No |
+| Exempt from VAT | E | Yes |
+| Reverse charge | AE | Yes |
+| Intra-Community supply | K | Yes |
+| Export outside the EU | G | Yes |
+| Not subject to VAT | O | Yes |
+
+For the categories that need a reason, enter the **Exemption reason** as text, a **VATEX code** such as `VATEX-EU-132-1B`, or both. Gun CRM accepts only codes of the official VATEX list, so a typo cannot get onto an invoice. Gun CRM does not choose a category for a 0 % rate: several are possible, so ask your accountant.
+
+When you click **Issue**, lines without a category of their own get the category and reason of their tax rate as it is at that moment. After that, they stay with the invoice. If no category is set in either place, the invoice is issued without one, as before.
+
+**The check when you issue.** If a line has a category, Gun CRM checks it. The invoice stays a draft, and a message names the line, when:
+
+- the category does not fit the tax rate. **S** needs a rate above 0 %, every other category needs 0 %. Click **Edit** and change one of them.
+- the category needs a reason, and there is neither a text nor a VATEX code. Click **Edit**, pick the category on the line, and enter the reason. If it comes from the tax rate, an admin can add the reason there instead.
+
+A [recurring invoice](#recurring-invoices) passes these fields on to its drafts. **Duplicate** copies them as well; from an issued invoice it copies the category and reason it was issued with.
+
+## Electronic invoices (UBL, ISDOC)
+
+Gun CRM can write an issued invoice or credit note as an XML file in one of two formats:
+
+- **UBL** 2.1, after the European standard EN 16931.
+- **ISDOC** 6.0.2, the Czech standard, which Czech accounting programs can import.
+
+You can give the file to your accountant or import it into software that reads the format.
+
+- **One invoice:** open it and click **Download UBL** or **Download ISDOC**.
+- **All invoices of a period:** on the **Invoices** page, click **Export e-invoices**, choose the format, set the first and the last issue date, and click **Download ZIP**. The ZIP file has one file for each invoice. It covers the invoices you can see, including those beyond the first 100 in the list. Below the button you see which invoices were left out, and why.
+
+<Callout type="warn">
+Gun CRM only creates the file. It does not send it: not through Peppol, not to your customer, and not to a tax authority. The files do not claim to meet Peppol BIS or the rules of a single country, such as XRechnung. Check with your accountant what your country asks for.
+</Callout>
+
+**What is in the UBL file.** The items, units, VAT categories, rates, and amounts as they were issued, the customer as saved at that moment, and the payments recorded so far. Later changes to a tax rate, a product, or the account do not matter. Your company comes from the current invoice settings, as on the PDF. So do the bank details, unless the invoice has an IBAN of its own: then the file and the PDF use only the bank details of the invoice. A line discount is written as a discount of the unit price. An invoice with items not subject to VAT (O) has no VAT IDs in the file, because the standard does not allow them there.
+
+**When there is no file.** Gun CRM never fills in a guess and never changes an amount. If something is missing, it creates no file and tells you what:
+
+| What is missing or wrong | What you can do |
+| --- | --- |
+| The name, country, VAT ID, or registration number of your company | An admin adds it in the invoice settings. The file then works for invoices already issued, too |
+| The unit or VAT category of an item, the country of the customer, or a customer VAT ID without a country code such as `DE` | It cannot be added to an issued invoice. See below |
+| Different exemption reasons in one VAT category, or items not subject to VAT (O) next to other items | The standard has no place for this in one invoice. Invoice them separately next time |
+| Intra-Community supply (K) | The standard asks for the country of delivery, which Gun CRM does not store. Create this file in your accounting system |
+| Payments higher than the total, or amounts that do not add up | Enter the invoice in your accounting system by hand |
+| It is a proforma | A proforma is not a tax invoice and never has a file |
+
+If you need the file for an issued invoice with missing data, **Duplicate** it, issue the corrected copy, and cancel the original with a credit note. Ask your accountant first: this gives you two more documents. Where to add the data:
+
+- **Customer data, VAT category:** on the account or the tax rate, before you issue the copy. Later invoices have it, too.
+- **Unit:** on the items of the copy, because **Duplicate** copies the empty unit. An existing recurring invoice also keeps its empty unit: edit it and set the unit on its items. A unit on the product is filled in only when you pick the product for an item later.
+
+A country can be its two-letter code, such as `SK`, or its name in any language of the app.
+
+**Rounding in UBL.** Gun CRM rounds VAT on each line, while the standard describes rounding for each rate. The two can differ by a few cents. The file has the amounts of the invoice, and the official check of the standard accepts a difference below 1 unit of the currency. An invoice with a larger one gets no file.
+
+### What is different in ISDOC
+
+- **Foreign currency.** The file has the amounts in the invoice currency and in your base currency, converted at the exchange rate stored when the invoice was issued.
+- **Payments** recorded on the invoice are not in the file. It shows the whole amount to pay, as the invoice was issued.
+- **Credit notes** need the invoice they correct. Without it there is no file. The amounts are positive, as the standard asks.
+- **Less is required.** An item needs no unit, and a VAT category only if it has no tax rate. So invoices issued before Gun CRM stored these can have an ISDOC file, too. Different exemption reasons, items not subject to VAT (O) next to other items, and intra-Community supply (K) are no obstacle either.
+- **Your registration number** (IČO) must be in the invoice settings, and your VAT ID (DIČ) if the invoice has VAT.
+- **Bank details.** The account number and bank code are taken from a Czech or Slovak IBAN. For other accounts the file has only the IBAN and the BIC.
+
+Gun CRM creates the plain `.isdoc` file, without a digital signature and without the PDF.
+
+## Recurring invoices
+
+For a customer you invoice the same way every week, month, quarter, or year, create a recurring invoice once. Gun CRM then creates a **draft** on each date. It never issues or sends one by itself: check the draft, and click **Issue**.
+
+<Steps>
+<Step>
+On the **Invoices** page, click **Recurring Invoices**, then **New Recurring Invoice**.
+</Step>
+<Step>
+Choose the **Account**, the **Invoice Series**, and the **Currency**.
+</Step>
+<Step>
+Set how often it **Repeats** and the **First date**. The **Last date** is optional, and an invoice is still created on it. The form shows the first dates that will get an invoice.
+</Step>
+<Step>
+Add the **Line Items** and notes as on an invoice, and click **Save**.
+</Step>
+</Steps>
+
+**Dates.** Every date is counted from the first one. A monthly invoice from 31 January comes on 28 February, 31 March, and 30 April. If the first date is in the past, it only sets the rhythm: the first invoice is for the first date from today on. The drafts are created every morning at 05:00 UTC.
+
+**What the draft contains.** The items, prices, and notes of the recurring invoice, the tax rates as they are on that day, and the bank details from the invoice settings. It has no due date, so **Issue** counts it from the issue date. Nor does it have a variable symbol: if you use one, enter it in the draft. A changed product price does not change a recurring invoice. The detail page of the draft links to its recurring invoice and shows the date it is for.
+
+**Changes** count from the next invoice; invoices already created stay as they are. The account cannot be changed, and once the first invoice exists, neither can the first date and the rhythm. For other dates, set a last date and create a new recurring invoice.
+
+**Pause and Resume.** Dates that pass during a pause get no invoice. After **Resume**, it goes on with the first date from today on. This is different from days on which the server was down: those invoices are created with the next run.
+
+**Delete** stops it. Invoices it created stay, drafts included.
+
+If an invoice cannot be created, the list and the detail page say why. Gun CRM tries again every day, and creates a draft for each missed date once the cause is put right:
+
+| Cause | What to do |
+| --- | --- |
+| The tax rate, the series, or the currency is switched off | Choose another one in the recurring invoice |
+| The owner has left or can no longer edit the account | A manager or admin opens it with **Edit** and clicks **Save**. It is then theirs, and so are its next invoices |
+| The account is archived | The recurring invoice is paused. After restoring the account, click **Resume** |
+
+**Missed dates.** If dates have passed without an invoice, **Edit** shows how many and the first of them, and you choose what happens when you click **Save**:
+
+- **Create a draft for each of these dates.** This is preselected. The drafts come with the next daily run.
+- **Skip these dates.** They never get an invoice, and it goes on with the first date from today on. If you save after midnight, the date the page was showing still gets its invoice.
+
+If nobody saves it, the drafts are created: for example when an admin switches the tax rate on again. After a long time that can be many, a weekly one has 52 dates a year. To avoid them, choose **Skip these dates** before the cause is put right.
+
+You see your own recurring invoices, managers and admins see all, as with invoices.
+
+## Invoice lifecycle
+
+A new invoice is a draft. Drafts have no number yet and show **DRAFT** in place of the number.
+
+| Status | How it gets there |
+| --- | --- |
+| **Draft** | You saved a new invoice. |
+| **Issued** | You clicked **Issue** on a draft. The invoice gets its number from the series and a PDF is generated in the invoice's [PDF language](#pdf-language). |
+| **Sent** | You sent an issued invoice by email. |
+| **Partially Paid** | You recorded a payment, and payments and [credit notes](#credit-notes) so far are less than the total. |
+| **Overdue** | The due date has passed and payments and credit notes do not cover the total. Gun CRM checks once a day, at 12:00 UTC. An invoice due today is not overdue, and credit notes and proformas never are. |
+| **Paid** | Payments and issued [credit notes](#credit-notes) together cover the full total. Credit notes alone can do it too, without any money received. |
+| **Cancelled** | You cancelled a draft. |
+
+<Callout type="warn">
+Once issued, an invoice can no longer be edited or cancelled. Check the draft before you click **Issue**. To correct an issued invoice, use **Duplicate** to start a new draft from it. The draft does not keep the due date and the variable symbol; enter them again if the corrected invoice needs the same ones.
+</Callout>
+
+### Exchange rate when you issue
+
+If the invoice currency differs from the base currency in the invoice settings, **Issue** also stores the latest European Central Bank reference rate, read from `api.frankfurter.dev`. The rates under **Admin → Currencies** are not used here.
+
+If no valid rate arrives within 5 seconds, you see an error and the invoice stays a draft without a number. Click **Issue** again in a few minutes. If it keeps failing, an admin should check that the server can reach `api.frankfurter.dev` and that the service covers both currencies.
+
+## PDF language
+
+The labels, dates, and amounts on the PDF are printed in the language set on the invoice, not in the language of the person who issues it. Czech prints `14. 12. 2026` and `3 025,00 EUR`, English `2026-12-14` and `3025.00 EUR`. Amounts have two decimals in every currency; a unit price entered with three or four shows them all.
+
+- Customers in Czechia and Slovakia get Czech. Every other country, an empty one, and one that Gun CRM does not recognize get English. The billing country is a free text field; its name in any language of the app and the codes `CZ` and `SK` are recognized.
+- Until you pick a language yourself, it follows the customer, also when you choose another account or its billing country changes before you issue the invoice. A language you picked stays, also when it is the preselected one.
+- The language is fixed when you issue the invoice. The detail page shows it under **Details**.
+- A duplicate keeps the language you picked on the original.
+
+Invoices issued before this setting existed stay in English, as they were issued. If your server ran an unreleased version in between, a PDF from that time may be in Czech; regenerating it gives English.
+
+Names, addresses, product descriptions, and notes are printed as you typed them. Latin letters with all accents, Greek, Cyrillic, and Arabic are supported. Arabic text is printed from right to left. Other scripts, such as Chinese or Hebrew, are not.
+
+## Actions on an invoice
+
+The buttons at the top of the invoice detail page depend on its status.
+
+- **Edit**, **Issue**, **Cancel**: drafts only. Editing opens the same form, with **Update Draft** to save. You can also change the type and the **Invoice Series**: the number comes from the series that is saved when you click **Issue**, so if you turn an invoice into a credit note, choose the series of your credit notes too. If someone else issued or cancelled the invoice in the meantime, a message says that it is no longer a draft, and nothing is changed. If someone edited the draft while you were issuing it, issuing fails and the invoice stays a draft; check it and click **Issue** again.
+- **Send by Email**: issued, sent, or overdue invoices. Enter the recipient in **To** (prefilled with the account's email), and optionally a **Subject (optional)** and **Message (optional)**. The PDF is attached. If the email cannot be sent, you see an error and the invoice keeps its status.
+- **Add Payment**: issued, sent, partially paid, or overdue invoices.
+- **Duplicate**: copies the invoice into a new draft, without its number, dates, payments, and variable symbol. When you issue the draft, it is due after the default number of days from the invoice settings. To use another due date, or a variable symbol, click **Edit** first. A copied credit note keeps its **Original invoice**; change it with **Edit** if the copy is for another one.
+- **Download PDF**: opens the PDF.
+- **Download UBL**, **Download ISDOC**: issued invoices. Downloads the [electronic invoice](#electronic-invoices-ubl-isdoc).
+- **Regenerate PDF**: issued invoices. Makes a new PDF with the current company settings, in the [PDF language](#pdf-language) of the invoice. The customer's details, the items, the VAT rates, and the totals stay as they were issued. A PDF made by an older version can look different afterwards: the amounts are the same, but all have two decimals, and the lines are numbered from 1. The earlier file is kept in the storage, and **Activity** shows who made the new one, when, and the names of both files. **Download PDF** and **Send by Email** always use the newest file.
+
+## Record a payment
+
+<Steps>
+<Step>
+Open the invoice and click **Add Payment**.
+</Step>
+<Step>
+Enter the **Amount** and **Date**. Choose a **Method**: Bank Transfer, Cash, Card, Check, PayPal, or Other.
+</Step>
+<Step>
+Optionally add a **Reference** (for example the transaction ID) and a **Note**. Click **Record Payment**.
+</Step>
+</Steps>
+
+The status changes to **Partially Paid** or **Paid** depending on the remaining balance. A partially paid invoice past its due date becomes **Overdue** again at the next daily check. Recorded payments appear in the **Payments** section. Once an invoice is paid, also by a credit note, **Add Payment** is no longer offered. A plugin can record payments too: **Activity** then shows its name, and **Reference** the number the payment has at the payment gateway.
+
+### Online payment by card
+
+If your administrator has set up [Stripe payments](/docs/admins/plugins/stripe-payments), an issued invoice has an **Online payment** panel. You see it on invoices you may add a payment to, while something is owed.
+
+<Steps>
+<Step>
+Click **Create payment link**. The link asks for exactly what the customer still owes: payments and credit notes are taken off.
+</Step>
+<Step>
+Click **Copy link** and send it to the customer, for example by email. Gun CRM does not send it.
+</Step>
+<Step>
+The customer pays by card on a page of Stripe. Within 15 minutes the payment appears under **Payments**, and the status changes.
+</Step>
+</Steps>
+
+Each invoice has one link at a time, and it can be paid once. If the amount owed changes, for example after a bank transfer or a credit note, the old link is switched off within 15 minutes. Click **Create payment link** again to get one for the new amount; this switches the old one off at once. If the customer has just paid the old link, a message says so and no new link is created.
+
+There is no link when nothing is owed, or when a credit note is in another currency, because the amount is not known then. If Stripe does not support the currency or the amount, the panel or a message says so.
+
+### Delete a payment
+
+An admin can remove a payment that was entered by mistake: in the **Payments** section, click the bin next to it and confirm. **Balance Due** and the status follow from the payments that are left:
+
+- The invoice becomes **Partially Paid**, or stays **Paid** if the others and the credit notes cover the total.
+- Without any payment it goes back to **Sent** if it was emailed from Gun CRM, otherwise to **Issued**.
+- An **Overdue** invoice stays overdue until it is paid in full. One that was paid and is past its due date becomes **Overdue** at the next daily check.
+
+**Activity** keeps the entries of the payment and of its deletion. To correct an amount, delete the payment and add it again.
+
+A payment recorded by a plugin, for example one that connects a payment gateway, can be deleted in the same way. The plugin does not record that payment again. If you deleted it by mistake, add it with **Add Payment**.
+
+## Payment reminders
+
+An admin can switch on reminders: the customer of an overdue invoice then gets an email on the chosen days after the due date, for example after 3, 7, and 14 days. Reminders are off until the days are set. The email names the due date and the balance that is still open, and has the invoice PDF attached. If credit notes were issued for the invoice, their totals are taken off that balance, and the email lists their numbers. A credit note counts in full also when it is marked as paid, so do not record it as a payment on the original invoice too: it would be taken off twice. The email goes to the address the invoice was last emailed to with **Send by Email**, so it reaches the same inbox as the invoice; for an invoice never emailed from Gun CRM, to the email of the account. It is written in the [PDF language](#pdf-language) of the invoice.
+
+Each reminder is sent once. Nothing is sent when:
+
+- the invoice is paid, or has any status other than **Overdue**. After a part payment, later reminders ask for the rest.
+- the issued credit notes that name it as the **Original invoice** cover the whole balance, or one of them is in another currency.
+- it is a proforma or a credit note.
+- the invoice was never emailed from Gun CRM and the account has no email, or the account is archived, or the invoice has no PDF.
+- someone clicked **Pause reminders** on the invoice, for example because the customer disputes it. **Resume reminders** continues with the next one. The creator of the invoice, managers, and admins can do this.
+
+The detail page shows how many reminders were sent and when the last one went out. **Activity** lists each of them with its date.
+
+## Invoice detail page
+
+Besides the actions, the detail page shows:
+
+- **Details**: account, address, original invoice of a credit note, issue and due dates, variable symbol, series, and PDF language.
+- **Financial Summary**: **Subtotal**, **Discount**, **VAT**, **Grand Total**, **Paid**, **Credited** (if there are credit notes), and **Balance Due**, plus bank details.
+- **Line Items**, **Public Notes**, and **Internal Notes**.
+- **Payments**: the payments recorded so far.
+- **Activity**: a log of what happened to the invoice.
+
+Invoices for an account also appear on that account's detail page. See [Accounts and contacts](/docs/users/crm/accounts-contacts).
+
+Invoice series, tax rates, and company details on the PDF are set by an admin. See the [admin guide](/docs/admins).

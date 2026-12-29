@@ -1,0 +1,131 @@
+---
+title: Leads, opportunities, and approvals
+description: Track potential customers, move deals through the pipeline, and get quotes approved.
+---
+
+A **lead** is a person or company that might buy. An **opportunity** (a deal) is a specific sale you are working on, linked to a company.
+
+## Add a lead
+
+<Steps>
+<Step>
+Go to **Sales** → **Leads** and click **+**.
+</Step>
+<Step>
+Fill in **Last name** (required), and as needed **First name**, **Company**, **Job title**, **Email**, **Phone**, **Lead source**, **Referred by**, and **Campaign**.
+</Step>
+<Step>
+Use **Assign an account** to link the lead to an existing company.
+</Step>
+<Step>
+Click **Create lead**.
+</Step>
+</Steps>
+
+The list shows each lead's status and can be filtered by it. An admin sets the statuses in **CRM Settings**; a new installation has **New**, **Contacted**, **Qualified** and **Lost**. The lead page shows the lead's details, **Activities**, **Find Similar**, and the **History** tab.
+
+## Convert a lead to a deal
+
+On the lead page, click **Convert to deal**. Gun CRM creates an opportunity in the first sales stage and opens it. The opportunity is assigned to the person the lead is assigned to, or to you if there is nobody, their account is not active, or they are a partner and the company is not theirs. If a partner converts the lead, it is always assigned to that partner. It uses the company the lead is linked to, or creates one from the lead's **Company** (without one, from the last name). The person becomes a contact of that company, unless you already have a contact with the same email there.
+
+The new deal has no **Budget** and no **Expected close date**: click **Update** on the deal to add them.
+
+A converted lead shows **Open deal** instead, or no button if you are not allowed to see that deal. A lead has one deal at a time. If that deal is deleted, you can convert the lead again.
+
+You need to be allowed to edit the lead and the company it is linked to. Otherwise you see "Forbidden". The [conversion rate](/docs/users/reports#conversion-rate) in the reports counts converted leads.
+
+## Add an opportunity
+
+<Steps>
+<Step>
+Go to **Sales** → **Opportunities** and click **+**. Or click **+** on the **Opportunities** card of a company page.
+</Step>
+<Step>
+Fill in **Opportunity name** (required), **Expected close date**, **Sales type**, **Sale stage**, **Budget**, **Currency**, **Expected revenue**, and **Next step**. Amounts follow [the same rules](/docs/users/crm/contracts-products#how-to-write-prices) as prices.
+</Step>
+<Step>
+Choose the **Assigned Account** and, if needed, a contact and campaign. The campaign list shows the same campaigns as **Campaigns**: your own with the user role, everyone's for managers and admins, none for partners. Deleted campaigns are not listed.
+</Step>
+<Step>
+Save the form.
+</Step>
+</Steps>
+
+Opportunity statuses are **Active**, **Inactive** (lost), **Pending**, and **Closed** (won).
+
+## The opportunity page
+
+The **Overview** tab shows the deal's details, then:
+
+- **Line items:** the products and services in the quote. Click **+** to open **Add Line Item**. Pick a product under **Product (optional)** or type a custom **Name**, then set **Quantity**, **Unit Price**, and a **Discount Type** (**None**, **Percentage (%)**, or **Fixed Amount**). The table shows each **Line Total** and the **Subtotal**.
+- **Activities** and **Find Similar**.
+- The deal's companies, contacts, and documents.
+
+## The pipeline board
+
+**Sales** → **Dashboard** shows active opportunities as cards in columns, one column per sales stage.
+
+- **Change the stage:** drag a card to another column. You see "Opportunity stage changed".
+- **Add a deal in a stage:** click the plus icon in the column header.
+- **Mark a deal as won:** click the thumbs-up icon on the card. The deal gets the status **Closed** and moves to the **Won** column, and the [Sales report](/docs/users/reports#won-and-lost-deals) counts its **Budget** as revenue. Its expected close date is replaced by the current date; the old date stays in the **History** tab.
+- **Mark a deal as lost:** click the thumbs-down icon on the card. The deal becomes inactive and moves to the **Lost** column.
+
+To reopen a won or lost deal, open it, choose **Update** in the menu, and save the form. Any save of this form makes the deal active again, so mark a won deal as won again after you correct it. Set the expected close date in the same form.
+
+Automatic follow-up runs on active deals only: marking a deal as won or lost stops the follow-up and care tasks that have not been created yet.
+
+### Days in stage
+
+Each card on the board shows **Days in stage**: how many days ago the deal entered its current sales stage. The **Opportunities** list shows the same number with the name of the stage. To find deals that have stopped moving, click **Days in stage** in the list header and choose **Desc**.
+
+- A deal shows 0 on the day it enters the stage and 1 from the next midnight (Prague time). Moving it to another stage starts again at 0.
+- **Unknown** means that the day was never recorded, for example for a deal that entered its stage before Gun CRM stored it. The number appears after the next move. Unknown deals are always last in the sorted list.
+- Won, lost, and pending deals, and deals without a stage, show **—** in the list.
+- A won or lost deal that you reopen in the same stage counts from the day it first entered that stage.
+- When an admin deletes a stage and moves its deals to another one, the deals keep their day.
+
+Gun CRM does not mark a deal as stalled: how long is too long differs from stage to stage.
+
+**Sales** → **My Dashboard** lists your open tasks, leads, and active opportunities in **My Tasks**, **My Leads**, and **My Opportunities**.
+
+## Quote approval
+
+Before a quote or statement of work goes to a client, a manager or admin can sign it off.
+
+<Steps>
+<Step>
+On the opportunity page, click **Request approval**. All active managers and admins get an email. You can only do this while the deal is active, not after it was won or lost.
+</Step>
+<Step>
+The deal shows an **Approval pending** badge.
+</Step>
+<Step>
+After the decision you get an email, and the badge changes to **Approved** or **Rejected**. Hover over **Rejected** to read the reviewer's note.
+</Step>
+</Steps>
+
+After a rejection, fix the quote and click **Request approval** again.
+
+You cannot mark a deal as won while its quote is waiting for approval or was rejected. If you never requested approval, this does not apply.
+
+<Callout type="warn">
+If your admin has marked a sales stage as the quote stage, you cannot move a deal into that stage until its quote is approved. You see "Quote approval is required before moving this deal to the Qualified stage."
+</Callout>
+
+### Approve or reject (managers and admins)
+
+Go to **Sales** → **Approvals**. The **Quote approvals** page lists deals waiting for a decision, with **Deal**, **Account**, **Rep**, **Budget**, and **Requested**.
+
+- Click **Approve** to approve the quote.
+- Click **Reject**, write what needs to change in the dialog, and click **Reject quote**. The note goes to the rep by email.
+
+## Automatic follow-up
+
+Your admin can link sales stages to automatic follow-up. When that is set up:
+
+- **Follow-up tasks:** moving a deal into the quote stage, or into a care stage after delivery, creates follow-up tasks for the deal's owner on a schedule. Moving the deal to another stage cancels the remaining ones.
+- **Closing silent deals:** a deal in the quote stage with no client activity for a set number of days (45 by default) is marked as lost: it becomes inactive and moves to the **Lost** column. The owner gets an email. An activity logged on the deal, or a synced incoming email linked to the deal's contact or company, resets the clock.
+
+Independent of stages, Gun CRM checks once a week for contracts and assigned products whose renewal date is coming up (within 30 days by default) and creates a renewal task for them.
+
+Automatic tasks are assigned to the owner of the deal, contract, or company, who also gets an email. They appear in the **Tasks** card of the linked company. Ask your admin which stages are linked.
