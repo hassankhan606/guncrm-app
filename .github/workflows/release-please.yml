@@ -19,7 +19,7 @@ jobs:
       # Do not set release-type here: it switches the action to simple mode,
       # which ignores release-please-config.json and its changelog-sections.
       # The release type is declared in that config file instead.
-      - uses: googleapis/release-please-action@v4.4.0
+      - uses: googleapis/release-please-action@v5.0.4
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
